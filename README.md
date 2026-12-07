@@ -1,21 +1,26 @@
 # Audio → SRT
 
-Local tool to convert audio (`.wav` / `.m4a` / `.mp3` / …) into timed `.srt` subtitles using [faster-whisper](https://github.com/SYSTRAN/faster-whisper).
+Convert audio (`.wav` / `.m4a` / `.mp3` / …) into timed `.srt` subtitles.
 
-Includes a Streamlit web UI and a PowerShell/CLI helper. Runs on your machine (CUDA GPU if available, otherwise CPU).
+Two engines:
+
+1. **Deepgram (cloud, recommended for Mac / no GPU)** — Nova-3, fast, pay-per-minute
+2. **Local faster-whisper** — private, needs GPU for speed
 
 ## Requirements
 
 - Python 3.12+
-- [ffmpeg](https://ffmpeg.org/) on `PATH` (required for `.m4a` and most non-WAV formats)
-- NVIDIA GPU optional (faster); CPU works without it
-- Internet once, to download the Whisper model on first run
+- [ffmpeg](https://ffmpeg.org/) on `PATH` (local engine / non-WAV)
+- For Deepgram: API key from https://console.deepgram.com/signup
+- For local: NVIDIA GPU optional; CPU works but slower
 
 ## Setup (Windows)
 
 ```powershell
 cd audio-to-srt
 .\setup_local.ps1
+copy .env.example .env
+# edit .env → set DEEPGRAM_API_KEY=...
 ```
 
 ## Web UI
@@ -24,25 +29,16 @@ cd audio-to-srt
 .\run_web.ps1
 ```
 
-Open http://localhost:8501 — upload audio, transcribe, download `.srt`.
+Open http://localhost:8501 — pilih engine Deepgram atau Lokal, upload audio, download `.srt`.
 
 ## CLI
 
 ```powershell
+# Deepgram cloud
+.\transcribe.ps1 -Engine deepgram -Audio "C:\path\to\file.m4a" -Language id -Txt
+
+# Local Whisper
 .\transcribe.ps1 -Engine local -Audio "C:\path\to\file.m4a" -Language id -Vad -Txt
-```
-
-Useful flags:
-
-- `-Model small|medium|large-v3` (default in script helper: `large-v3`)
-- `-Language id` / `en` / …
-- `-Vad` — skip silence
-- `-Txt` — also write plain transcript
-
-Or call Python directly:
-
-```powershell
-.\.venv\Scripts\python.exe transcribe_local.py file.m4a --model small --language id --vad --txt
 ```
 
 ## Project layout
@@ -50,10 +46,11 @@ Or call Python directly:
 | File | Role |
 |------|------|
 | `app.py` | Streamlit web UI |
-| `transcribe_local.py` | Shared transcription + SRT writer |
-| `transcribe.ps1` | CLI wrapper (`local` / optional `ot` cloud) |
+| `transcribe_deepgram.py` | Deepgram pre-recorded → SRT |
+| `transcribe_local.py` | Local Whisper → SRT |
+| `transcribe.ps1` | CLI wrapper |
 | `setup_local.ps1` | Create venv + install deps |
 | `run_web.ps1` | Start Streamlit |
-| `requirements.txt` | Python dependencies |
+| `.env.example` | API key template |
 
-`.venv` is not committed; always run `setup_local.ps1` on a new machine.
+`.venv` and `.env` are not committed.
