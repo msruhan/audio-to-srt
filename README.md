@@ -2,7 +2,26 @@
 
 Convert audio (`.wav` / `.m4a` / `.mp3` / …) into timed `.srt` subtitles.
 
-Two engines:
+## Options
+
+| Path | Where | Notes |
+|------|--------|--------|
+| **`web/`** | Vercel (Next.js + Deepgram) | Recommended for Mac / no GPU. Set `DEEPGRAM_API_KEY` in Vercel env. Root Directory = `web`. |
+| Streamlit (`app.py`) | Local / Railway | Deepgram **or** local Whisper |
+| CLI (`transcribe.ps1`) | Local | `-Engine deepgram` or `local` |
+
+### Deploy web to Vercel
+
+1. Import this repo in Vercel  
+2. **Root Directory:** `web`  
+3. Environment variable: `DEEPGRAM_API_KEY`  
+4. Deploy  
+
+See [`web/README.md`](web/README.md).
+
+---
+
+## Streamlit / local engines
 
 1. **Deepgram (cloud, recommended for Mac / no GPU)** — Nova-3, fast, pay-per-minute
 2. **Local faster-whisper** — private, needs GPU for speed
